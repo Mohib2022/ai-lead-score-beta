@@ -35,7 +35,7 @@ function ErrorAlert({ apiKey }: ErrorAlertProps) {
   );
 }
 
-function AlertMessage({
+export function AlertMessage({
   open,
   setOpen,
   alertType,
@@ -49,42 +49,41 @@ function AlertMessage({
 
   return (
     <>
-      <div
-        style={{ display: open ? "block" : "none" }}
-        className="ai-lead-score-alert-container ai-lead-score-alert-container--bottom-left"
-      >
-        <div
-          className={`ai-lead-score-alert ai-lead-score-alert--${alertType}`}
-        >
-          <span className="ai-lead-score-alert__icon" aria-hidden="true">
-            <AlertIcon alertType={alertType} />
-          </span>
-
-          <span className="ai-lead-score-alert__message">{alertMessage}</span>
-
-          <button
-            className="ai-lead-score-alert__close"
-            aria-label="Close alert"
-            onClick={() => setOpen(false)}
+      {open && (
+        <div className="ai-lead-score-alert-container ai-lead-score-alert-container--bottom-left">
+          <div
+            className={`ai-lead-score-alert ai-lead-score-alert--${alertType}`}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width={24}
-              height={24}
-              stroke="currentColor"
-              strokeWidth={2}
+            <span className="ai-lead-score-alert__icon" aria-hidden="true">
+              <AlertIcon alertType={alertType} />
+            </span>
+
+            <span className="ai-lead-score-alert__message">{alertMessage}</span>
+
+            <button
+              className="ai-lead-score-alert__close"
+              aria-label="Close alert"
+              onClick={() => setOpen(false)}
             >
-              <line x1="6" y1="6" x2="18" y2="18" />
-              <line x1="18" y1="6" x2="6" y2="18" />
-            </svg>
-          </button>
+              <svg
+                viewBox="0 0 24 24"
+                width={24}
+                height={24}
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }
 
-function AlertIcon({ alertType }: AlertIconProps) {
+export function AlertIcon({ alertType }: AlertIconProps) {
   switch (alertType) {
     case "error":
       return (
@@ -110,9 +109,6 @@ function AlertIcon({ alertType }: AlertIconProps) {
           <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
         </svg>
       );
-
-    default:
-      return null;
   }
 }
 

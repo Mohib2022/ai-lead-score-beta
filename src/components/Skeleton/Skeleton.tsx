@@ -47,10 +47,32 @@ export default Skeleton;
 
 function LeadScoreOverviewSkeleton({ theme }: themeProps) {
   return (
-    <div className="overview-root">
+    <div style={{ gap: 25 }} className="lead-score-tab-details-container">
       {/* Score visualization */}
       <div className="overview-score-card">
-        <Skeleton theme={theme} height={150} width={150} variant="circular" />
+        <div className="score-ring">
+          <svg viewBox="0 0 120 120">
+            <circle className="ring-bg" cx="60" cy="60" r="52" />
+            <circle
+              className="ring-progress"
+              cx="60"
+              cy="60"
+              r="52"
+              style={{
+                strokeDasharray: 327,
+                strokeDashoffset: 327 - (327 * 0) / 100,
+              }}
+            />
+          </svg>
+          <div className="ring-center">
+            <span className="ring-score">
+              <Skeleton theme={theme} height={25} width={50} />
+            </span>
+            <span className={`ring-label `}>
+              <Skeleton theme={theme} height={20} width={50} />
+            </span>
+          </div>
+        </div>
 
         <div className="score-summary">
           <Skeleton theme={theme} height={25} width={150} />
@@ -65,7 +87,7 @@ function LeadScoreOverviewSkeleton({ theme }: themeProps) {
 
       {/* Insights grid */}
       <div className="overview-insights-grid">
-        <div className="insight-card">
+        <div className="insight-card ai-lead-score-card">
           <p className="insight-label">
             <Skeleton theme={theme} height={20} width="60%" />
           </p>
@@ -77,7 +99,7 @@ function LeadScoreOverviewSkeleton({ theme }: themeProps) {
           </p>
         </div>
 
-        <div className="insight-card">
+        <div className="insight-card ai-lead-score-card">
           <p className="insight-label">
             {" "}
             <Skeleton theme={theme} height={20} width="60%" />
@@ -90,7 +112,7 @@ function LeadScoreOverviewSkeleton({ theme }: themeProps) {
           </p>
         </div>
 
-        <div className="insight-card emphasis">
+        <div className="insight-card emphasis ai-lead-score-card">
           <p className="insight-label">
             {" "}
             <Skeleton theme={theme} height={20} width="60%" />
@@ -106,7 +128,7 @@ function LeadScoreOverviewSkeleton({ theme }: themeProps) {
 
       {/* Footer note */}
       <div className="ai-recommended-footer">
-        <Skeleton height={15} width={"70%"} />
+        <Skeleton theme={theme} height={15} width={"70%"} />
       </div>
     </div>
   );
@@ -119,7 +141,7 @@ function LeadScoreFactorSkeleton({ theme }: themeProps) {
       <div className="factors-list">
         {[0, 1, 2].map((factor) => {
           return (
-            <div key={factor} className="factor-card">
+            <div key={factor} className="factor-card ai-lead-score-card">
               <div className="factor-top">
                 <div style={{ width: "80%" }}>
                   <p className="factor-title">
@@ -153,7 +175,7 @@ function LeadScoreSignalSkeleton({ theme }: themeProps) {
     <>
       <div className="signals-list">
         {[0, 1, 2].map((signal) => (
-          <div key={signal} className={`signal-card`}>
+          <div key={signal} className={`signal-card ai-lead-score-card`}>
             <Skeleton theme={theme} width={10} variant="rounded" />
 
             <div className="signal-content">
@@ -185,7 +207,7 @@ function LeadScoreRiskSkeleton({ theme }: themeProps) {
     <>
       <div className="risks-grid">
         {[0, 1, 2].map((risk) => (
-          <div key={risk} className={`risk-card`}>
+          <div key={risk} className={`risk-card ai-lead-score-card`}>
             <Skeleton theme={theme} height={25} width={100} variant="rounded" />
 
             <h4 className="risk-title">
@@ -235,7 +257,7 @@ function LeadScoreRecommendationSkeleton({ theme }: themeProps) {
     <>
       <div className="recommendations-list">
         {[0, 1, 2].map((rec) => (
-          <div key={rec} className={`recommendation-row`}>
+          <div key={rec} className={`recommendation-row ai-lead-score-card`}>
             <div className="rec-main">
               <div className="rec-title-row">
                 <h4 style={{ width: "100%" }}>
@@ -311,7 +333,7 @@ function LeadScoreHistorySkeleton({ theme }: themeProps) {
             </div>
 
             {/* Content */}
-            <div className="history-content">
+            <div className="history-content ai-lead-score-card">
               <div className="history-top">
                 <span className="history-score">
                   <Skeleton theme={theme} height={25} width={25} />

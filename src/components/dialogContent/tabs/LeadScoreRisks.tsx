@@ -64,7 +64,10 @@ export default function LeadScoreRisks({
   }, [value]);
 
   return (
-    <div style={styles} className={`risks-wrapper ai-lead-score-${theme}`}>
+    <div
+      style={styles}
+      className={`lead-score-tab-details-container ai-lead-score-${theme}`}
+    >
       <LeadScoreTabHeader
         description="Factors that could negatively impact lead conversion if not addressed."
         heading="Potential Risks"
@@ -80,7 +83,10 @@ export default function LeadScoreRisks({
         <>
           <div className="risks-grid">
             {sampleRisks.map((risk) => (
-              <div key={risk.id} className={`risk-card ${risk.level}`}>
+              <div
+                key={risk.id}
+                className={`risk-card ai-lead-score-card ${risk.level}`}
+              >
                 <div className="risk-top">
                   <span className={`risk-badge ${risk.level}`}>
                     {risk.level.toUpperCase()} RISK

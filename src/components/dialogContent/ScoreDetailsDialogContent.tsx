@@ -56,7 +56,7 @@ function ScoreDetailsDialogContent({
     const fetchHeaderDetails = async () => {
       return new Promise<leadScoreHeaderDetails>((resolve) => {
         setTimeout(() => {
-          const randomScore = Math.floor(Math.random() * 101); // Random score between 1 and 100
+          const randomScore = Math.floor(Math.random() * 101); // Random score between 0 and 100
           resolve({
             lead_score: randomScore,
             lead_stage: "Fresh Lead",
@@ -155,12 +155,7 @@ function ScoreDetailsDialogContent({
           <div className="lead-score-badge">
             {isLoading ? (
               <>
-                <Skeleton
-                  theme={theme}
-                  height={30}
-                  width={30}
-                  variant="circular"
-                />
+                <Skeleton theme={theme} height={25} width={30} />
                 <Skeleton theme={theme} height={25} width={50} />
                 <Skeleton theme={theme} height={20} width={100} />
               </>

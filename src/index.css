@@ -1,6 +1,22 @@
 .ai-lead-score-light {
+  /* ===============================
+     Core primitives (single source)
+     =============================== */
+  --color-white: #ffffff;
+  --color-surface-soft: #f8fafc;
+
+  --gray-900: #1f2937;
+  --gray-600: #6b7280;
+  --gray-400: #9ca3af;
+
+  --black-alpha-08: rgba(0, 0, 0, 0.08);
+
+  /* ===============================
+     Theme
+     =============================== */
   --theme-box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 10px;
 
+  /* Score */
   --score-high-bg: #e6f4ea;
   --score-high-text: #137333;
 
@@ -11,78 +27,90 @@
   --score-low-text: #b42318;
 
   /* Base surfaces */
-  --bg-surface: #ffffff;
-  --bg-elevated: #f8fafc;
+  --bg-surface: var(--color-white);
+  --bg-elevated: var(--color-surface-soft);
 
-  /* Premium gradients */
+  /* Gradients */
   --gradient-primary: linear-gradient(
     135deg,
     #eef2ff 0%,
-    #f8fafc 40%,
+    var(--color-surface-soft) 40%,
     #eef2ff 100%
   );
 
   --gradient-emphasis: linear-gradient(135deg, #e0e7ff 0%, #eef2ff 100%);
 
   /* Text */
-  --text-primary: #1f2937;
-  --text-secondary: #6b7280;
-  --text-muted: #9ca3af;
+  --text-primary: var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-muted: var(--gray-400);
 
   /* Brand */
   --brand-primary: #0288d1;
 
   /* Borders & shadows */
-  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-subtle: var(--black-alpha-08);
+  --ring-stroke: var(--black-alpha-08);
+
   --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
   --shadow-hover: 0 14px 40px rgba(0, 0, 0, 0.12);
 
+  /* Impact */
   --impact-positive-bg: rgba(19, 115, 51, 0.12);
   --impact-negative-bg: rgba(180, 35, 24, 0.12);
-  --ring-stroke: rgba(0, 0, 0, 0.08);
   --impact-bar-bg: rgba(0, 0, 0, 0.06);
 
-  /* tab */
-  --tab-text: #6b7280;
-  --tab-text-hover: #1f2937;
-  --tab-text-active: #1f2937;
+  /* Tabs */
+  --tab-text: var(--gray-600);
+  --tab-text-hover: var(--gray-900);
+  --tab-text-active: var(--gray-900);
 
   --tab-indicator: #2563eb;
   --tab-indicator-muted: rgba(37, 99, 235, 0.15);
 
-  --signal-neutral: #9ca3af;
+  /* Signals */
+  --signal-neutral: var(--gray-400);
   --signal-positive: #22c55e;
   --signal-negative: #ef4444;
 
+  /* Risks */
   --risk-medium: #f59e0b;
-
   --risk-high-bg: rgba(220, 38, 38, 0.12);
   --risk-medium-bg: rgba(245, 158, 11, 0.14);
   --risk-low-bg: rgba(34, 197, 94, 0.14);
 
-  /* Card background layers */
-  --card-bg: #ffffff;
-  --card-bg-soft: #f8fafc;
-
-  /* Card border */
+  /* Cards */
+  --card-bg: var(--color-white);
+  --card-bg-soft: var(--color-surface-soft);
   --card-border: rgba(15, 23, 42, 0.08);
 
-  /* Elevation */
   --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04),
     0 4px 12px rgba(15, 23, 42, 0.06);
 
   --card-shadow-hover: 0 4px 10px rgba(15, 23, 42, 0.08),
     0 12px 28px rgba(15, 23, 42, 0.12);
 
-  /* Soft accent background (active dropdown item, chips) */
+  /* Accents */
   --accent-soft: rgba(37, 99, 235, 0.12);
-
-  /* Generic hover background (buttons, list items) */
   --hover-bg: rgba(17, 24, 39, 0.04);
 }
+
 .ai-lead-score-dark {
+  /* ===============================
+     Core primitives
+     =============================== */
+  --gray-100: #e5e7eb;
+  --gray-400: #9ca3af;
+  --gray-600: #6b7280;
+
+  --white-alpha-08: rgba(255, 255, 255, 0.08);
+
+  /* ===============================
+     Theme
+     =============================== */
   --theme-box-shadow: rgb(108 108 108 / 25%) 0px 0px 5px;
 
+  /* Score */
   --score-high-bg: #123d2a;
   --score-high-text: #7ce0a4;
 
@@ -92,10 +120,14 @@
   --score-low-bg: #3f1d1d;
   --score-low-text: #f5a5a5;
 
+  /* Surfaces */
   --bg-surface: #0b1220;
   --bg-elevated: #111827;
-  --ring-stroke: rgba(255, 255, 255, 0.08);
 
+  /* Ring */
+  --ring-stroke: var(--white-alpha-08);
+
+  /* Gradients */
   --gradient-primary: linear-gradient(
     135deg,
     #0f172a 0%,
@@ -105,57 +137,56 @@
 
   --gradient-emphasis: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
 
-  --text-primary: #e5e7eb;
-  --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  /* Text */
+  --text-primary: var(--gray-100);
+  --text-secondary: var(--gray-400);
+  --text-muted: var(--gray-600);
 
+  /* Brand */
   --brand-primary: #60a5fa;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
+  /* Borders & shadows */
+  --border-subtle: var(--white-alpha-08);
   --shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.6);
   --shadow-hover: 0 18px 60px rgba(0, 0, 0, 0.7);
 
+  /* Impact */
   --impact-positive-bg: rgba(124, 224, 164, 0.18);
   --impact-negative-bg: rgba(245, 165, 165, 0.18);
-  --impact-bar-bg: rgba(255, 255, 255, 0.08);
+  --impact-bar-bg: var(--white-alpha-08);
 
-  /* tab */
-  --tab-text: #9ca3af;
-  --tab-text-hover: #e5e7eb;
+  /* Tabs */
+  --tab-text: var(--gray-400);
+  --tab-text-hover: var(--gray-100);
   --tab-text-active: #ffffff;
 
-  --tab-indicator: #60a5fa;
+  --tab-indicator: var(--brand-primary);
   --tab-indicator-muted: rgba(96, 165, 250, 0.25);
 
-  --signal-neutral: #6b7280;
+  /* Signals */
+  --signal-neutral: var(--gray-600);
   --signal-positive: #4ade80;
   --signal-negative: #f87171;
 
+  /* Risks */
   --risk-medium: #fbbf24;
-
   --risk-high-bg: rgba(248, 113, 113, 0.18);
   --risk-medium-bg: rgba(251, 191, 36, 0.18);
   --risk-low-bg: rgba(74, 222, 128, 0.18);
 
-  /* Card background layers */
+  /* Cards */
   --card-bg: #020617;
   --card-bg-soft: #0f172a;
-
-  /* Card border */
   --card-border: rgba(148, 163, 184, 0.16);
-
-  /* Elevation */
   --card-shadow: 0 1px 2px rgba(2, 6, 23, 0.6), 0 8px 24px rgba(2, 6, 23, 0.8);
-
   --card-shadow-hover: 0 6px 18px rgba(2, 6, 23, 0.7),
     0 18px 40px rgba(2, 6, 23, 0.9);
 
-  /* Soft accent background */
+  /* Accents */
   --accent-soft: rgba(96, 165, 250, 0.16);
-
-  /* Generic hover background */
   --hover-bg: rgba(255, 255, 255, 0.06);
 }
+
 .ai-lead-score-dark,
 .ai-lead-score-light {
   background-color: var(--bg-surface);
@@ -728,11 +759,11 @@
   overflow-x: hidden;
   margin: 0 10px 14px 0;
 }
-.overview-root {
+.lead-score-tab-details-container {
   padding: 24px 14px 10px 24px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 20px;
 }
 
 /* =========================================================
@@ -867,17 +898,18 @@
   position: relative;
   padding: 22px;
   border-radius: 18px;
+}
+
+.ai-lead-score-card {
   background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-
-.insight-card:hover {
+.ai-lead-score-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--card-shadow-hover);
 }
-
 /* Emphasis card */
 .insight-card.emphasis {
   background: var(--gradient-emphasis);
@@ -924,14 +956,6 @@
 
 /* factors */
 
-.factors-root {
-  padding: 24px 14px 10px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  background: var(--bg-surface);
-}
-
 /* =========================================================
    HEADER
    ========================================================= */
@@ -974,15 +998,6 @@
 .factor-card {
   padding: 24px;
   border-radius: 18px;
-  background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.factor-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--card-shadow-hover);
 }
 
 /* Top section */
@@ -1063,13 +1078,6 @@
    SIGNALS WRAPPER
    ========================================================= */
 
-.signals-wrapper {
-  padding: 24px 14px 10px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 /* =========================================================
    SIGNAL LIST
    ========================================================= */
@@ -1090,15 +1098,6 @@
   gap: 14px;
   padding: 16px;
   border-radius: 16px;
-  background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.signal-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--card-shadow-hover);
 }
 
 /* =========================================================
@@ -1163,17 +1162,6 @@
 /* Risks tab starts */
 
 /* =========================================================
-   RISKS WRAPPER
-   ========================================================= */
-
-.risks-wrapper {
-  padding: 24px 14px 10px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* =========================================================
    GRID
    ========================================================= */
 
@@ -1191,15 +1179,6 @@
 .risk-card {
   padding: 18px;
   border-radius: 18px;
-  background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.risk-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
 }
 
 /* =========================================================
@@ -1292,17 +1271,6 @@
 /* Recommendation tab starts */
 
 /* =========================================================
-   WRAPPER
-   ========================================================= */
-
-.recommendations-wrapper {
-  padding: 24px 14px 10px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* =========================================================
    LIST
    ========================================================= */
 
@@ -1323,15 +1291,6 @@
   gap: 20px;
   padding: 18px;
   border-radius: 18px;
-  background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.recommendation-row:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
 }
 
 /* =========================================================
@@ -1402,17 +1361,6 @@
 }
 
 /* HIstory tab starts */
-
-/* =========================================================
-   WRAPPER
-   ========================================================= */
-
-.history-wrapper {
-  padding: 24px 14px 10px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
 
 /* =========================================================
    TIMELINE
@@ -1486,15 +1434,6 @@
 .history-content {
   padding: 16px;
   border-radius: 16px;
-  background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.history-content:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
 }
 
 .history-top {
@@ -1605,18 +1544,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-
   padding: 8px 12px;
   min-height: 36px;
-
   border-radius: 10px;
   border: 1px solid var(--card-border);
-
   background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
-
   color: var(--text-primary);
   font-weight: 500;
-
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1651,18 +1585,13 @@
   z-index: 20;
   width: 120px;
   padding: 6px;
-
   border-radius: 12px;
   border: 1px solid var(--card-border);
-
   background: linear-gradient(180deg, var(--card-bg), var(--card-bg-soft));
-
   box-shadow: var(--card-shadow);
-
   opacity: 0;
   transform: translateY(-6px) scale(0.98);
   pointer-events: none;
-
   transition: all 0.18s ease;
 }
 
@@ -1683,14 +1612,11 @@
   border-radius: 8px;
   border: none;
   background: transparent;
-
   text-align: left;
   font-size: 14px;
   font-weight: 500;
-
   color: var(--text-secondary);
   cursor: pointer;
-
   transition: all 0.15s ease;
 }
 
@@ -1713,15 +1639,11 @@
   position: absolute;
   top: -6px;
   right: 14px;
-
   width: 12px;
   height: 12px;
-
   background: var(--card-bg);
-
   border-left: 1px solid var(--card-border);
   border-top: 1px solid var(--card-border);
-
   transform: rotate(45deg);
   z-index: 1;
 }

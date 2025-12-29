@@ -1,14 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import "@testing-library/jest-dom";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, act } from "@testing-library/react";
 import ShowSingleLeadScore from "../components/ShowSingleLeadScore";
 
-// Mock sub-components
-vi.mock("../components/TimelineView/ScoreChip", () => ({
-  default: ({ score }: { score: number }) => (
-    <div data-testid="score-chip">{score}</div>
-  ),
-}));
+/* ------------------------------------------------------------------ */
+/* Mocks */
+/* ------------------------------------------------------------------ */
 
 vi.mock("../components/Alert/ErrorAlert", () => ({
   default: ({ apiKey }: { apiKey: string }) => (
@@ -16,63 +12,100 @@ vi.mock("../components/Alert/ErrorAlert", () => ({
   ),
 }));
 
+vi.mock("../components/Skeleton/Skeleton", () => ({
+  default: () => <div data-testid="skeleton" />,
+}));
+
+/* ------------------------------------------------------------------ */
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.runOnlyPendingTimers();
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
+
 describe("ShowSingleLeadScore", () => {
-  it("renders ErrorAlert if apiKey is invalid", () => {
-    render(<ShowSingleLeadScore apiKey="invalid" studentId="1" />);
+  it("renders ErrorAlert when apiKey is invalid", () => {
+    render(<ShowSingleLeadScore apiKey="invalid-key" studentId="123" />);
+
     expect(screen.getByTestId("error-alert")).toBeInTheDocument();
   });
 
-  it("shows Skeleton while loading", () => {
+  it("renders Skeleton initially when apiKey is valid", () => {
     render(
-      <ShowSingleLeadScore apiKey="https://www.demoapi.com" studentId="1" />
+      <ShowSingleLeadScore apiKey="https://www.demoapi.com" studentId="123" />
     );
 
-    // Skeleton has no role → query by class or test id
-    const skeleton = document.querySelector(".MuiSkeleton-root");
-    expect(skeleton).toBeInTheDocument();
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
   });
 
-  it("renders ScoreChip after data is loaded", async () => {
+  it("renders ScoreChip after lead score is loaded", async () => {
     render(
-      <ShowSingleLeadScore apiKey="https://www.demoapi.com" studentId="1" />
+      <ShowSingleLeadScore apiKey="https://www.demoapi.com" studentId="123" />
     );
 
-    const chip = await screen.findByTestId("score-chip", {}, { timeout: 2000 });
+    // Resolve fetchLeadScore timeout
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
 
-    const score = Number(chip.textContent);
-    expect(score).toBeGreaterThanOrEqual(0);
-    expect(score).toBeLessThanOrEqual(100);
+    const chip = document.querySelector(".lead-score-chip");
+    expect(chip).toBeInTheDocument();
   });
 
-  it("renders CustomComponent correctly", async () => {
+  it("passes loading and score to CustomComponent when provided", async () => {
     const CustomComponent = ({
       isLoading,
       score,
     }: {
       isLoading: boolean;
       score: number;
-    }) => <div data-testid="custom">{isLoading ? "loading" : score}</div>;
+    }) => (
+      <div data-testid="custom-component">{isLoading ? "loading" : score}</div>
+    );
 
     render(
       <ShowSingleLeadScore
         apiKey="https://www.demoapi.com"
-        studentId="1"
+        studentId="123"
         CustomComponent={CustomComponent}
       />
     );
-    const customComponent = screen.getByTestId("custom");
-    expect(customComponent).toHaveTextContent("loading");
 
-    // Wait for loading to finish
-    await waitFor(
-      () => {
-        const text = customComponent.textContent;
+    const loading = screen.queryByText("loading");
+    expect(loading).toBeInTheDocument();
 
-        expect(text).not.toBe("loading");
-      },
-      { timeout: 2000 }
+    // Resolve async score
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.queryByText("loading")).not.toBeInTheDocument();
+  });
+
+  it("re-fetches score when studentId changes", async () => {
+    const { rerender } = render(
+      <ShowSingleLeadScore apiKey="https://www.demoapi.com" studentId="1" />
     );
 
-    expect(Number(customComponent.textContent)).lessThanOrEqual(100);
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    rerender(
+      <ShowSingleLeadScore apiKey="https://www.demoapi.com" studentId="2" />
+    );
+
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(document.querySelector(".lead-score-chip")).toBeInTheDocument();
   });
 });

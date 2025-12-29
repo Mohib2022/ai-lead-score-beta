@@ -36,7 +36,7 @@ export default function LeadScoreOverview({
               lead_stage: "Fresh Lead",
               conversion_chance:
                 randomScore < 40 ? "low" : randomScore < 70 ? "medium" : "high",
-              conversion_chance_in_percentage: randomScore,
+              conversion_chance_in_percentage: randomScore - 5,
               current_status:
                 randomScore < 40
                   ? "Early-Stage Lead"
@@ -61,7 +61,7 @@ export default function LeadScoreOverview({
       setIsLoading(true);
       fetchHeaderDetails().then((details) => {
         setScoreOverviewDetails(details);
-        setIsLoading(false);
+        setIsLoading(true);
       });
     }
   }, [overviewDetails]);
@@ -71,7 +71,10 @@ export default function LeadScoreOverview({
       {isLoading ? (
         <LeadScoreOverviewSkeleton theme={theme} />
       ) : (
-        <div style={styles} className={`overview-root ai-lead-score-${theme}`}>
+        <div
+          style={{ ...styles, gap: 25 }}
+          className={`lead-score-tab-details-container ai-lead-score-${theme}`}
+        >
           {/* Score visualization */}
           <div className="overview-score-card">
             <LeadScoreRing
@@ -94,7 +97,7 @@ export default function LeadScoreOverview({
 
           {/* Insights grid */}
           <div className="overview-insights-grid">
-            <div className="insight-card">
+            <div className="insight-card ai-lead-score-card">
               <p className="insight-label">Score Confidence</p>
               <p
                 className={`insight-value ${scoreOverviewDetails?.conversion_chance?.toLowerCase()}`}
@@ -106,7 +109,7 @@ export default function LeadScoreOverview({
               </p>
             </div>
 
-            <div className="insight-card">
+            <div className="insight-card ai-lead-score-card">
               <p className="insight-label">Last Evaluation</p>
               <p className="insight-value neutral">
                 {scoreOverviewDetails?.last_updated}
@@ -116,7 +119,7 @@ export default function LeadScoreOverview({
               </p>
             </div>
 
-            <div className="insight-card emphasis">
+            <div className="insight-card ai-lead-score-card emphasis">
               <p className="insight-label">Current Status</p>
               <p className="insight-value strong">
                 {scoreOverviewDetails?.current_status}
@@ -129,8 +132,8 @@ export default function LeadScoreOverview({
 
           {/* Footer note */}
           <div className="ai-recommended-footer">
-            AI scores are probabilistic indicators and should support — not
-            replace — human decision-making.
+            AI scores are probabilistic indicators and should support but not
+            replace human decision-making.
           </div>
         </div>
       )}

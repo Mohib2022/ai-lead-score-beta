@@ -68,7 +68,7 @@ export default function LeadScoreRecommendations({
   return (
     <div
       style={styles}
-      className={`recommendations-wrapper ai-lead-score-${theme}`}
+      className={`lead-score-tab-details-container ai-lead-score-${theme}`}
     >
       <LeadScoreTabHeader
         description="Suggested actions to improve conversion probability for this lead."
@@ -84,7 +84,7 @@ export default function LeadScoreRecommendations({
             {sampleRecommendations.map((rec) => (
               <div
                 key={rec.id}
-                className={`recommendation-row ${rec.priority}`}
+                className={`recommendation-row ai-lead-score-card ${rec.priority}`}
               >
                 <div className="rec-main">
                   <div className="rec-title-row">

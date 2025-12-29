@@ -55,7 +55,10 @@ export default function LeadScoreFactors({
   }, [value]);
 
   return (
-    <div style={styles} className={`factors-root ai-lead-score-${theme}`}>
+    <div
+      style={styles}
+      className={`lead-score-tab-details-container ai-lead-score-${theme}`}
+    >
       {/* Header */}
       <LeadScoreTabHeader
         description=" These factors explain how different signals contributed to the final
@@ -74,7 +77,7 @@ export default function LeadScoreFactors({
               const isPositive = factor.impactScore >= 0;
 
               return (
-                <div key={factor.id} className="factor-card">
+                <div key={factor.id} className="factor-card ai-lead-score-card">
                   <div className="factor-top">
                     <div>
                       <p className="factor-title">{factor.name}</p>

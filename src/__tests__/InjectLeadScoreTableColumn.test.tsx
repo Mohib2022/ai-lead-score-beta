@@ -1,178 +1,230 @@
-import React from "react";
-import { render, screen } from "@testing-library/react";
-import { afterEach, describe, it, vi, expect } from "vitest";
-import { createRoot } from "react-dom/client";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render } from "@testing-library/react";
 import InjectLeadScoreTableColumn from "../components/InjectLeadScoreTableColumn";
 
-/* ------------------ MOCKS ------------------ */
-// Mock ErrorAlert
-vi.mock("../components/Alert/ErrorAlert", () => ({
-  default: ({ apiKey }: any) => <div data-testid="error-alert">{apiKey}</div>,
+/* ------------------------------------------------------------------ */
+/* Mocks */
+/* ------------------------------------------------------------------ */
+
+const renderMock = vi.fn();
+
+vi.mock("react-dom/client", () => ({
+  createRoot: vi.fn(() => ({
+    render: renderMock,
+  })),
 }));
 
-// Mock ShowSingleLeadScore
-vi.mock("../ShowSingleLeadScore", () => ({
-  default: ({ studentId }: any) => (
-    <div data-testid={`lead-score-${studentId}`}>{studentId}</div>
+vi.mock("../components/ShowSingleLeadScore", () => ({
+  default: () => <div data-testid="lead-score" />,
+}));
+
+vi.mock("../components/Alert/ErrorAlert", () => ({
+  default: ({ apiKey }: { apiKey: string }) => (
+    <div data-testid="error-alert">{apiKey}</div>
   ),
 }));
 
-// Mock createRoot
-vi.mock("react-dom/client", async () => {
-  const actual = await vi.importActual("react-dom/client");
-  return {
-    ...actual,
-    createRoot: vi.fn((element) => ({
-      render: vi.fn(),
-    })),
-  };
+vi.mock("../lib/utils", () => ({
+  returnMaxUsedClass: (nodes: NodeListOf<Element>) =>
+    nodes.length ? "common-class" : "",
+}));
+
+/* ------------------------------------------------------------------ */
+
+const createTable = () => {
+  document.body.innerHTML = `
+    <table id="test-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td></tr>
+        <tr><td>B</td></tr>
+      </tbody>
+    </table>
+  `;
+};
+
+beforeEach(() => {
+  renderMock.mockClear();
+  document.body.innerHTML = "";
 });
 
-/* ------------------ CLEANUP ------------------ */
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.clearAllMocks();
 });
 
 describe("InjectLeadScoreTableColumn", () => {
   it("renders ErrorAlert when apiKey is invalid", () => {
+    const { getByTestId } = render(
+      <InjectLeadScoreTableColumn
+        tableId="missing-table"
+        studentIds={[]}
+        headerName="Score"
+        apiKey="invalid"
+      />
+    );
+
+    expect(getByTestId("error-alert")).toBeInTheDocument();
+  });
+
+  it("injects header and body cells when apiKey is valid", () => {
+    createTable();
+
     render(
       <InjectLeadScoreTableColumn
-        apiKey="invalid"
-        tableId="table1"
-        studentIds={["s1"]}
-        headerName="Lead Score"
-      />
-    );
-    expect(screen.getByTestId("error-alert")).toHaveTextContent("invalid");
-  });
-
-  it("returns null if table element does not exist", () => {
-    const { container } = render(
-      <InjectLeadScoreTableColumn
+        tableId="test-table"
+        studentIds={["s1", "s2"]}
+        headerName="Score"
         apiKey="https://www.demoapi.com"
-        tableId="nonexistent"
-        studentIds={["s1"]}
-        headerName="Lead Score"
       />
     );
-    expect(container.firstChild).toBeNull();
+
+    const header = document.querySelector(
+      "th.lead-score-header"
+    ) as HTMLTableCellElement;
+
+    expect(header).toBeTruthy();
+    expect(header.textContent).toBe("Score");
+
+    const cells = document.querySelectorAll("td.lead-score-cell");
+    expect(cells.length).toBe(2);
+
+    expect(renderMock).toHaveBeenCalledTimes(2);
   });
 
-  it("returns null if table has no header or body rows", () => {
-    document.body.innerHTML = `<table id="myTable"></table>`;
-    const { container } = render(
+  it("uses headerInjectionIndex when provided", () => {
+    createTable();
+
+    render(
       <InjectLeadScoreTableColumn
+        tableId="test-table"
+        studentIds={["s1", "s2"]}
+        headerName="Injected"
+        headerInjectionIndex={0}
         apiKey="https://www.demoapi.com"
-        tableId="myTable"
-        studentIds={["s1"]}
-        headerName="Lead Score"
       />
     );
-    expect(container.firstChild).toBeNull();
+
+    const firstHeader = document.querySelector("thead tr")?.children[0];
+    expect(firstHeader?.textContent).toBe("Injected");
   });
 
-  it("inserts header and body cells correctly", () => {
+  it("does not inject duplicate headers or cells on re-render", () => {
+    createTable();
+
+    const { rerender } = render(
+      <InjectLeadScoreTableColumn
+        tableId="test-table"
+        studentIds={["s1", "s2"]}
+        headerName="Score"
+        apiKey="https://www.demoapi.com"
+      />
+    );
+
+    rerender(
+      <InjectLeadScoreTableColumn
+        tableId="test-table"
+        studentIds={["s1", "s2"]}
+        headerName="Score"
+        apiKey="https://www.demoapi.com"
+      />
+    );
+
+    expect(document.querySelectorAll("th.lead-score-header").length).toBe(1);
+
+    expect(document.querySelectorAll("td.lead-score-cell").length).toBe(2);
+  });
+
+  it("safely exits when table does not exist", () => {
+    expect(() =>
+      render(
+        <InjectLeadScoreTableColumn
+          tableId="non-existing"
+          studentIds={[]}
+          headerName="Score"
+          apiKey="https://www.demoapi.com"
+        />
+      )
+    ).not.toThrow();
+  });
+
+  it("passes correct studentId per row to ShowSingleLeadScore", () => {
+    createTable();
+
+    render(
+      <InjectLeadScoreTableColumn
+        tableId="test-table"
+        studentIds={["stu-1", "stu-2"]}
+        headerName="Score"
+        apiKey="https://www.demoapi.com"
+      />
+    );
+
+    expect(renderMock).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        props: expect.objectContaining({
+          studentId: "stu-1",
+        }),
+      })
+    );
+
+    expect(renderMock).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        props: expect.objectContaining({
+          studentId: "stu-2",
+        }),
+      })
+    );
+  });
+});
+
+describe("InjectLeadScoreTableColumn - coverage for header/body guard", () => {
+  it("exits early if headerRow is missing or bodyRows is empty", () => {
+    // Case 1: headerRow missing
     document.body.innerHTML = `
-      <table id="myTable">
-        <thead><tr><th>Existing</th></tr></thead>
+      <table id="table1">
+        <thead></thead>
         <tbody>
-          <tr><td>Row1Col1</td></tr>
-          <tr><td>Row2Col1</td></tr>
+          <tr><td>1</td></tr>
         </tbody>
       </table>
     `;
 
-    render(
-      <InjectLeadScoreTableColumn
-        apiKey="https://www.demoapi.com"
-        tableId="myTable"
-        studentIds={["s1", "s2"]}
-        headerName="Lead Score"
-      />
-    );
+    expect(() =>
+      render(
+        <InjectLeadScoreTableColumn
+          tableId="table1"
+          studentIds={["1"]}
+          headerName="Score"
+          apiKey="https://www.demoapi.com"
+        />
+      )
+    ).not.toThrow();
 
-    const table = document.getElementById("myTable")!;
-    const headerCells = table.querySelectorAll("thead tr th");
-    expect(headerCells[1].textContent).toBe("Lead Score");
-    expect(headerCells[1].className).toContain("lead-score-header");
-
-    const bodyRows = table.querySelectorAll("tbody tr");
-    bodyRows.forEach((row, i) => {
-      const cell = row.querySelector(`.${"lead-score-cell"}`);
-      expect(cell).toBeDefined();
-      // Ensure createRoot.render was called
-      expect(createRoot).toHaveBeenCalled();
-    });
-  });
-
-  it("skips header if it already exists", () => {
+    // Case 2: bodyRows empty
     document.body.innerHTML = `
-      <table id="myTable">
-        <thead><tr><th class="lead-score-header">Lead Score</th></tr></thead>
-        <tbody><tr><td>Row1Col1</td></tr></tbody>
+      <table id="table2">
+        <thead>
+          <tr><th>Header</th></tr>
+        </thead>
+        <tbody></tbody>
       </table>
     `;
 
-    render(
-      <InjectLeadScoreTableColumn
-        apiKey="https://www.demoapi.com"
-        tableId="myTable"
-        studentIds={["s1"]}
-        headerName="Lead Score"
-      />
-    );
-
-    const headerCells = document
-      .getElementById("myTable")!
-      .querySelectorAll("thead tr th");
-    expect(headerCells.length).toBe(1); // No duplicate
-  });
-
-  it("skips body cell if it already exists", () => {
-    document.body.innerHTML = `
-      <table id="myTable">
-        <thead><tr><th>Existing</th></tr></thead>
-        <tbody><tr><td class="lead-score-cell">Existing Cell</td></tr></tbody>
-      </table>
-    `;
-
-    render(
-      <InjectLeadScoreTableColumn
-        apiKey="https://www.demoapi.com"
-        tableId="myTable"
-        studentIds={["s1"]}
-        headerName="Lead Score"
-      />
-    );
-
-    const bodyCells = document
-      .getElementById("myTable")!
-      .querySelectorAll("tbody tr td.lead-score-cell");
-    expect(bodyCells.length).toBe(1); // No duplicate
-  });
-
-  it("respects headerInjectionIndex", () => {
-    document.body.innerHTML = `
-      <table id="myTable">
-        <thead><tr><th>A</th><th>B</th></tr></thead>
-        <tbody><tr><td>1</td><td>2</td></tr></tbody>
-      </table>
-    `;
-
-    render(
-      <InjectLeadScoreTableColumn
-        apiKey="https://www.demoapi.com"
-        tableId="myTable"
-        studentIds={["s1"]}
-        headerName="Lead Score"
-        headerInjectionIndex={1}
-      />
-    );
-
-    const headerCells = document
-      .getElementById("myTable")!
-      .querySelectorAll("thead tr th");
-    expect(headerCells[1].textContent).toBe("Lead Score");
+    expect(() =>
+      render(
+        <InjectLeadScoreTableColumn
+          tableId="table2"
+          studentIds={[]}
+          headerName="Score"
+          apiKey="https://www.demoapi.com"
+        />
+      )
+    ).not.toThrow();
   });
 });

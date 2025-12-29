@@ -1,92 +1,110 @@
-import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import ErrorAlert from "../../components/Alert/ErrorAlert";
-
-/* --------------------------------------------------
-   Mock AlertMessage
--------------------------------------------------- */
-const alertMessageMock = vi.fn();
-
-vi.mock("../../components/Alert/AlertMessage", () => ({
-  __esModule: true,
-  default: (props: any) => {
-    alertMessageMock(props);
-    return (
-      <div data-testid="alert-message">{props.open && props.alertMessage}</div>
-    );
-  },
-}));
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import ErrorAlert, { AlertMessage } from "../../components/Alert/ErrorAlert";
 
 describe("ErrorAlert", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("shows error alert when apiKey is invalid", () => {
-    render(<ErrorAlert apiKey="invalid-key" />);
-
-    // AlertMessage rendered
-    expect(screen.getByTestId("alert-message")).toBeInTheDocument();
-
-    // Error message visible
-    expect(
-      screen.getByText("API key is invalid! Please provide authorized api key.")
-    ).toBeInTheDocument();
-
-    // Props validation
-    expect(alertMessageMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        open: true,
-        alertType: "error",
-        alertMessage: "API key is invalid! Please provide authorized api key.",
-        setOpen: expect.any(Function),
-      })
-    );
-  });
-
   it("does not open alert when apiKey is valid", () => {
     render(<ErrorAlert apiKey="https://www.demoapi.com" />);
 
-    // AlertMessage still renders, but closed
-    expect(screen.getByTestId("alert-message")).toBeInTheDocument();
-
-    // Message NOT visible
     expect(
       screen.queryByText(
         "API key is invalid! Please provide authorized api key."
       )
     ).not.toBeInTheDocument();
-
-    // open=false path covered
-    expect(alertMessageMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        open: false,
-        alertMessage: "",
-      })
-    );
   });
 
-  it("reacts to apiKey change (useEffect dependency covered)", () => {
-    const { rerender } = render(
-      <ErrorAlert apiKey="https://www.demoapi.com" />
+  it("open alert when apiKey is invalid", () => {
+    render(<ErrorAlert apiKey="invalid" />);
+    const message = screen.queryByText(
+      "API key is invalid! Please provide authorized api key."
     );
+    expect(message).toBeInTheDocument();
+    const closeBtn = screen.getByLabelText("Close alert");
 
-    // Change apiKey → triggers useEffect
-    rerender(<ErrorAlert apiKey="bad-key" />);
+    fireEvent.click(closeBtn);
+  });
+});
 
-    expect(
-      screen.getByText("API key is invalid! Please provide authorized api key.")
-    ).toBeInTheDocument();
+describe("AlertMessage", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
   });
 
-  it("setOpen function passed to AlertMessage can be called safely", () => {
-    render(<ErrorAlert apiKey="invalid-key" />);
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
 
-    const lastCallProps = alertMessageMock.mock.calls.at(-1)?.[0];
+  it("hides alert when open=false", () => {
+    const setOpen = vi.fn();
 
-    // Simulate AlertMessage closing itself
-    lastCallProps.setOpen(false);
+    render(
+      <AlertMessage
+        open={false}
+        setOpen={setOpen}
+        alertType="success"
+        alertMessage="Hidden message"
+      />
+    );
 
-    expect(typeof lastCallProps.setOpen).toBe("function");
+    const container = screen.queryByText("Hidden message");
+    expect(container).not.toBeInTheDocument();
+  });
+
+  it("renders alert when open=true", () => {
+    const setOpen = vi.fn();
+
+    render(
+      <AlertMessage
+        open={true}
+        setOpen={setOpen}
+        alertType="success"
+        alertMessage="Test error message"
+      />
+    );
+
+    expect(screen.getByText("Test error message")).toBeInTheDocument();
+  });
+
+  it("calls setOpen(false) after 6000ms timeout", () => {
+    const setOpen = vi.fn();
+
+    render(
+      <AlertMessage
+        open={true}
+        setOpen={setOpen}
+        alertType="info"
+        alertMessage="Auto close"
+      />
+    );
+
+    expect(setOpen).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+
+    expect(setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("applies correct alertType class", () => {
+    const setOpen = vi.fn();
+
+    render(
+      <AlertMessage
+        open={true}
+        setOpen={setOpen}
+        alertType="warning"
+        alertMessage="Warning message"
+      />
+    );
+
+    const alertBox = screen
+      .getByText("Warning message")
+      .closest(".ai-lead-score-alert");
+
+    expect(alertBox).toHaveClass("ai-lead-score-alert--warning");
   });
 });

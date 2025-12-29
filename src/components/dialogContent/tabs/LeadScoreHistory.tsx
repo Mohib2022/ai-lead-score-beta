@@ -61,7 +61,10 @@ export default function LeadScoreHistory({
   }, [value]);
 
   return (
-    <div style={styles} className={`history-wrapper ai-lead-score-${theme}`}>
+    <div
+      style={styles}
+      className={`lead-score-tab-details-container ai-lead-score-${theme}`}
+    >
       <LeadScoreTabHeader
         description="AI score changes over time based on detected signals and behaviors."
         heading="Score History"
@@ -88,7 +91,7 @@ export default function LeadScoreHistory({
                 </div>
 
                 {/* Content */}
-                <div className="history-content">
+                <div className="history-content ai-lead-score-card">
                   <div className="history-top">
                     <span className="history-score">{item.score}</span>
 

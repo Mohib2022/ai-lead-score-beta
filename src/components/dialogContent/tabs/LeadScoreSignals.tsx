@@ -59,7 +59,10 @@ export default function LeadScoreSignals({
   }, [value]);
 
   return (
-    <div style={styles} className={`signals-wrapper ai-lead-score-${theme}`}>
+    <div
+      style={styles}
+      className={`lead-score-tab-details-container ai-lead-score-${theme}`}
+    >
       <LeadScoreTabHeader
         description="Behavioral and system-generated signals detected for this lead."
         heading="Recent AI Signals"
@@ -72,7 +75,10 @@ export default function LeadScoreSignals({
         <>
           <div className="signals-list">
             {sampleSignals.map((signal) => (
-              <div key={signal.id} className={`signal-card ${signal.type}`}>
+              <div
+                key={signal.id}
+                className={`signal-card ai-lead-score-card ${signal.type}`}
+              >
                 <div className="signal-indicator" />
 
                 <div className="signal-content">
